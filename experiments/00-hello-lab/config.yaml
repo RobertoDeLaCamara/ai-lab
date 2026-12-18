@@ -1,0 +1,10 @@
+seed: 42
+device: auto          # auto | cuda | cpu
+data:
+  root: ~/data/ai-lab/torchvision
+model:
+  channels: 32
+train:
+  epochs: 3
+  batch_size: 256
+  lr: 0.001

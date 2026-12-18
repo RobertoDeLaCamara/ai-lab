@@ -1,0 +1,19 @@
+# Reproducibility experiment configuration
+# Override with: --set key.sub=value
+
+model:
+  channels: 32  # Same as 00-hello-lab for fair comparison
+
+train:
+  epochs: 3
+  batch_size: 256
+  lr: 0.001
+
+data:
+  root: ~/data/ai-lab/torchvision
+
+# Reproducibility settings
+seed: 0
+deterministic: true  # false to measure cuDNN variance
+
+device: cuda

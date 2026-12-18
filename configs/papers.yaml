@@ -1,0 +1,92 @@
+# Weekly papers digest: HF Daily Papers + arXiv (cs.LG, cs.CL), filtered by roadmap phase.
+# Keywords match title + abstract, case-insensitive, on word boundaries.
+window_days: 7
+arxiv:
+  categories: [cs.LG, cs.CL]
+  page_size: 500
+  max_results: 3000      # ~2,100 papers/week in cs.LG+cs.CL (Dec 2026)
+  delay_seconds: 3       # arXiv API terms: at most one request every 3 s
+hf_daily:
+  enabled: true
+max_per_phase: 12
+# Score per phase: each keyword counts title_weight if it is in the title, 1 if only in the
+# abstract. A phase needs min_score, so one abstract-only mention is not enough.
+min_score: 2
+title_weight: 2
+# Each paper goes only to its best phase (ties: first phase below).
+single_phase: true
+output_dir: papers/inbox
+
+# Hard rule of this lab: no cybersecurity, no network traffic. Any hit here drops the paper.
+exclude:
+  - intrusion detection
+  - malware
+  - cybersecurity
+  - cyber security
+  - network traffic
+  - packet
+  - anomaly detection in networks
+  - telecom
+  - 5G
+  - jailbreak
+
+phases:
+  "0 · Lab setup":
+    - mlops
+    - experiment tracking
+    - mixed precision
+    - FP8 training
+    - GPU kernel
+    - FlashAttention
+  "1 · LLMs inside":
+    - self-attention
+    - attention mechanism
+    - tokenizer
+    - KV cache
+    - positional encoding
+    - mixture of experts
+    - scaling law
+    - quantization
+    - speculative decoding
+  "2 · Agents":
+    - agent
+    - agentic
+    - tool use
+    - function calling
+    - planning
+    - multi-agent
+  "3 · Interpretability":
+    - interpretability
+    - mechanistic
+    - sparse autoencoder
+    - circuit discovery
+    - activation patching
+    - linear probe
+    - feature attribution
+  "4 · New architectures":
+    - state space model
+    - Mamba
+    - linear attention
+    - RWKV
+    - diffusion language model
+    - hypernetwork
+    - Hopfield
+  "5 · Modern classical ML":
+    - gradient boosting
+    - tabular
+    - TabPFN
+    - Gaussian process
+    - conformal prediction
+    - causal inference
+  "6 · World models":
+    - world model
+    - model-based reinforcement learning
+    - video prediction
+    - JEPA
+    - latent dynamics
+  "7 · Ontologies & knowledge graphs":
+    - knowledge graph
+    - ontology
+    - GraphRAG
+    - entity linking
+    - neuro-symbolic

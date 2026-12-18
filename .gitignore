@@ -1,0 +1,17 @@
+.env
+.venv/
+.ci/
+.uv-bin/
+.uv-cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+reports/
+mlruns/
+data/
+experiments/*/outputs/
+*.pt
+*.ckpt
+*.safetensors
+.ipynb_checkpoints/
