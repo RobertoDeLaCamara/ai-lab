@@ -26,7 +26,7 @@ torchvision, UCI, OpenML).
 | 7 | World models |
 | 8 | Ontologies and knowledge graphs |
 
-Done so far: [`00-hello-lab`](experiments/00-hello-lab/README.md). In progress:
+Done so far: [`00-hello-lab`](experiments/00-hello-lab/README.md),
 [`01-reproducibility`](experiments/01-reproducibility/README.md).
 
 ## Quick start

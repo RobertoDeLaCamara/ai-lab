@@ -38,7 +38,7 @@ for deterministic in true false; do
             current=$((current + 1))
             echo "[$current/$total] seed=$seed, $mode_name, run $repeat"
 
-            uv run python experiments/01-reproducibility/train.py \
+            uv run --no-sync python experiments/01-reproducibility/train.py \
                 --set seed="$seed" \
                 --set deterministic="$deterministic"
 

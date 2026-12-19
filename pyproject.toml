@@ -18,6 +18,8 @@ dev = ["pytest>=8.3", "ruff>=0.8", "pre-commit>=4.0"]
 viz = ["matplotlib>=3.9", "scikit-learn>=1.5"]
 # GPU stack (CUDA 12.8 wheels): `uv sync --group gpu`. Never in CI.
 gpu = ["torch>=2.7", "torchvision>=0.22"]
+# Interactive cells (# %%) in Antigravity / VS Code. Never in CI.
+interactive = ["ipykernel>=6.29"]
 
 [tool.uv]
 default-groups = ["dev", "viz"]

@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     import torch
+    from matplotlib.figure import Figure
 
 
 def _get_plt():
@@ -34,7 +35,7 @@ def loss_curve(
     title: str = "Loss curve",
     xlabel: str = "Epoch",
     ylabel: str = "Loss",
-) -> Figure:  # noqa: F821
+) -> Figure:
     """Plot training (and optionally validation) loss over epochs.
 
     Args:
@@ -69,7 +70,7 @@ def confusion_matrix(
     title: str = "Confusion Matrix",
     cmap: str = "Blues",
     normalize: bool = False,
-) -> Figure:  # noqa: F821
+) -> Figure:
     """Plot a confusion matrix.
 
     Args:
@@ -138,7 +139,7 @@ def attention_heatmap(
     title: str = "Attention weights",
     cmap: str = "viridis",
     head_idx: int | None = None,
-) -> Figure:  # noqa: F821
+) -> Figure:
     """Plot attention weights as a heatmap.
 
     Args:
@@ -195,7 +196,7 @@ def embedding_scatter(
     perplexity: int = 30,
     n_neighbors: int = 15,
     **kwargs,
-) -> Figure:  # noqa: F821
+) -> Figure:
     """Reduce embeddings to 2D and scatter plot, optionally colored by labels.
 
     Args:
@@ -237,9 +238,14 @@ def embedding_scatter(
         unique_labels = list(set(labels))
         colors = plt.cm.tab10(np.linspace(0, 1, len(unique_labels)))
         for i, lbl in enumerate(unique_labels):
-            mask = np.array([lab == lbl for lab in labels])
+            mask = np.array([item == lbl for item in labels])
             ax.scatter(
-                coords[mask, 0], coords[mask, 1], c=[colors[i]], label=str(lbl), alpha=0.7, s=20
+                coords[mask, 0],
+                coords[mask, 1],
+                c=[colors[i]],
+                label=str(lbl),
+                alpha=0.7,
+                s=20,
             )
         ax.legend(bbox_to_anchor=(1.05, 1), loc="upper left")
     else:
@@ -258,7 +264,7 @@ def metrics_bar(
     ylabel: str = "Value",
     color: str = "steelblue",
     ylim: tuple[float, float] | None = None,
-) -> Figure:  # noqa: F821
+) -> Figure:
     """Bar chart for a dictionary of metrics.
 
     Args:

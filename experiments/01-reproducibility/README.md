@@ -1,6 +1,6 @@
 # 01 · reproducibility
 
-> Phase: 0 · Status: draft · Date: 2026-12-15
+> Phase: 0 · Status: done · Date: 2026-12-16
 
 ## Objective
 Answer two questions:
@@ -181,44 +181,59 @@ Total: 20 runs (~3 min on GPU)
 
 ## Result
 
-<!-- Fill this after running the experiment -->
+Run on 2026-12-16 on one RTX 5060 Ti 16 GB (PyTorch 2.11 + CUDA 12.8), 20 runs total
+(MLflow experiment `ai-lab`, filter `tags.lab_experiment LIKE '01-reproducibility%'`, `epochs=3`):
 
 **Deterministic mode:**
 | Seed | Run 1 acc | Run 2 acc | Hash match? |
 |------|-----------|-----------|-------------|
-| 0 | | | |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
+| 0 | 0.8957 | 0.8957 | YES (`d945304b7290a568`) |
+| 1 | 0.8979 | 0.8979 | YES (`d15f965becf0f882`) |
+| 2 | 0.8755 | 0.8755 | YES (`30b09d561b3bc49b`) |
+| 3 | 0.8824 | 0.8824 | YES (`fd32e70f73450871`) |
+| 4 | 0.8956 | 0.8956 | YES (`c97673fb5920c82f`) |
 
 **Non-deterministic mode:**
 | Seed | Run 1 acc | Run 2 acc | Δ acc |
 |------|-----------|-----------|-------|
-| 0 | | | |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
+| 0 | 0.8962 | 0.8957 | 0.000500 |
+| 1 | 0.8991 | 0.8992 | 0.000100 |
+| 2 | 0.8764 | 0.8766 | 0.000200 |
+| 3 | 0.8831 | 0.8844 | 0.001300 |
+| 4 | 0.8947 | 0.8946 | 0.000100 |
 
 **Summary:**
-- Deterministic mode: all hashes identical? _____
-- Non-deterministic mode: mean |Δacc| = _____, std = _____
-- Performance overhead of deterministic mode: _____% slower
+- Deterministic mode: all hashes identical? **YES** (5/5 bit-identical, `Δ acc = 0.000000`)
+- Non-deterministic mode: mean `|Δacc|` = **0.000440**, std = **0.000508** (2/2 unique weight hashes on every seed)
+- Performance overhead of deterministic mode: **-22.6%** (13.11 s deterministic vs 16.94 s non-deterministic — deterministic was *faster* at this scale)
 
 MLflow runs: `ai-lab` experiment, filter `tags.lab_experiment LIKE '01-reproducibility%'`
+Plot and raw CSV: `outputs/variance_comparison.png`, `outputs/results.csv`
 
 ---
 
 ## What surprised me
 
-<!-- Fill this right after running — the most valuable section -->
+1. **Deterministic mode was 22.6% *faster* than non-deterministic (13.11 s vs 16.94 s).**
+   Because `SmallCNN` trains for only 3 epochs on FashionMNIST, `cudnn.benchmark = True` spends
+   several seconds autotuning convolution kernels (including the final partial batch of size
+   `60000 % 256 = 96`), and that tuning cost dwarfs any per-step kernel speedup on a short run.
 
-1. 
+2. **Between-seed variance is ~50× larger than cuDNN non-determinism.**
+   Changing the seed from 2 (`0.8755`) to 1 (`0.8979`) moves accuracy by **2.24 percentage points**,
+   whereas cuDNN non-determinism on a fixed seed averages only **0.044 pp** (max `0.13 pp`). Fixing
+   cuDNN determinism makes debugging exact (identical SHA-256 weight hashes), but reporting a single
+   seed is still meaningless.
 
-2. 
+3. **Zero `CUBLAS_WORKSPACE_CONFIG` error in strict mode.**
+   `torch.use_deterministic_algorithms(True, warn_only=False)` ran cleanly on the RTX 5060 Ti
+   (PyTorch 2.11 + CUDA 12.8) for this Conv2d + MaxPool2d + Linear stack without needing extra env
+   vars, and produced 5/5 bit-identical `state_dict` hashes.
 
-3. 
+4. **Simple input normalization lifted accuracy by ~3 pp over `00-hello-lab`.**
+   With the exact same `SmallCNN` architecture and 3 epochs, adding
+   `transforms.Normalize((0.2860,), (0.3530,))` raised accuracy from `~0.866` (`00-hello-lab`) to
+   `~0.896` (seed 0/4) — a much larger effect than any reproducibility flag.
 
 ---
 
