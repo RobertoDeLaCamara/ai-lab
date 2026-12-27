@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import random
 import time
 from pathlib import Path
@@ -149,15 +148,28 @@ def get_dataloaders(cfg: dict) -> tuple[DataLoader, DataLoader]:
     return train_loader, test_loader
 
 
+# Logged with every run so analyze.py never compares hashes computed in different ways.
+# 1: SHA256 of the torch.save() bytes (runs up to 2026-12-16). It depends on the serialization
+#    format, so a PyTorch upgrade could change the hash of identical weights.
+# 2: SHA256 of each tensor's name, dtype, shape and raw bytes, independent of torch.save.
+HASH_VERSION = "2"
+
+
 def model_hash(model: nn.Module) -> str:
     """Compute SHA256 hash of model weights for exact comparison.
 
     Two models with identical weights will have the same hash.
     This is more precise than comparing metrics, which could match by chance.
+    Hashes the raw tensor bytes rather than torch.save() output, so the result
+    depends only on the weights, not on PyTorch's serialization format.
     """
-    buffer = io.BytesIO()
-    torch.save(model.state_dict(), buffer)
-    return hashlib.sha256(buffer.getvalue()).hexdigest()[:16]
+    h = hashlib.sha256()
+    for name, tensor in model.state_dict().items():
+        t = tensor.detach().cpu().contiguous()
+        h.update(f"{name}|{t.dtype}|{tuple(t.shape)}|".encode())
+        # reshape(-1) also handles 0-d tensors; view as uint8 gives the exact bit pattern
+        h.update(t.reshape(-1).view(torch.uint8).numpy().tobytes())
+    return h.hexdigest()[:16]
 
 
 def train_epoch(
@@ -263,6 +275,7 @@ def main():
         # Log final model hash for exact comparison between runs
         final_hash = model_hash(model)
         mlflow.log_param("model_hash", final_hash)
+        mlflow.log_param("hash_version", HASH_VERSION)
         mlflow.log_metric("training_time_sec", elapsed)
 
         print(f"\nTraining time: {elapsed:.2f}s")

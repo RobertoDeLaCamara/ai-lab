@@ -168,7 +168,7 @@ Total: 20 runs (~3 min on GPU)
 ### Metrics to compare
 - `test_accuracy` at epoch 2
 - `test_loss` at epoch 2
-- `model_hash` (SHA256 of `state_dict`)
+- `model_hash` (SHA256 of the raw weight tensors) and `hash_version` (how it was computed)
 
 ### Expected results
 
@@ -183,6 +183,11 @@ Total: 20 runs (~3 min on GPU)
 
 Run on 2026-12-16 on one RTX 5060 Ti 16 GB (PyTorch 2.11 + CUDA 12.8), 20 runs total
 (MLflow experiment `ai-lab`, filter `tags.lab_experiment LIKE '01-reproducibility%'`, `epochs=3`):
+
+> The hashes below are `hash_version` 1: SHA256 of the `torch.save()` bytes. `train.py` now uses
+> version 2 (raw tensor bytes, independent of PyTorch's serialization format), so new runs give
+> different hash strings for the same weights. Reproduce this table with
+> `analyze.py --hash-version 1`; `analyze.py` never mixes versions.
 
 **Deterministic mode:**
 | Seed | Run 1 acc | Run 2 acc | Hash match? |
@@ -205,7 +210,7 @@ Run on 2026-12-16 on one RTX 5060 Ti 16 GB (PyTorch 2.11 + CUDA 12.8), 20 runs t
 **Summary:**
 - Deterministic mode: all hashes identical? **YES** (5/5 bit-identical, `Δ acc = 0.000000`)
 - Non-deterministic mode: mean `|Δacc|` = **0.000440**, std = **0.000508** (2/2 unique weight hashes on every seed)
-- Performance overhead of deterministic mode: **-22.6%** (13.11 s deterministic vs 16.94 s non-deterministic — deterministic was *faster* at this scale)
+- Performance overhead of deterministic mode: **-22.6%** (13.11 s deterministic vs 16.94 s non-deterministic — deterministic was *faster* at this scale; cause not yet isolated, see below)
 
 MLflow runs: `ai-lab` experiment, filter `tags.lab_experiment LIKE '01-reproducibility%'`
 Plot and raw CSV: `outputs/variance_comparison.png`, `outputs/results.csv`
@@ -215,9 +220,11 @@ Plot and raw CSV: `outputs/variance_comparison.png`, `outputs/results.csv`
 ## What surprised me
 
 1. **Deterministic mode was 22.6% *faster* than non-deterministic (13.11 s vs 16.94 s).**
-   Because `SmallCNN` trains for only 3 epochs on FashionMNIST, `cudnn.benchmark = True` spends
-   several seconds autotuning convolution kernels (including the final partial batch of size
-   `60000 % 256 = 96`), and that tuning cost dwarfs any per-step kernel speedup on a short run.
+   *Hypothesis, not yet tested:* with only 3 epochs, `cudnn.benchmark = True` spends seconds
+   autotuning convolution kernels (including the final partial batch of size `60000 % 256 = 96`),
+   and that cost outweighs any per-step speedup. The non-deterministic mode changes two things at
+   once, `cudnn.benchmark = True` and `use_deterministic_algorithms(False)`, so this run cannot
+   tell which one causes the difference. Exercise 4 below isolates it.
 
 2. **Between-seed variance is ~50× larger than cuDNN non-determinism.**
    Changing the seed from 2 (`0.8755`) to 1 (`0.8979`) moves accuracy by **2.24 percentage points**,
@@ -230,10 +237,12 @@ Plot and raw CSV: `outputs/variance_comparison.png`, `outputs/results.csv`
    (PyTorch 2.11 + CUDA 12.8) for this Conv2d + MaxPool2d + Linear stack without needing extra env
    vars, and produced 5/5 bit-identical `state_dict` hashes.
 
-4. **Simple input normalization lifted accuracy by ~3 pp over `00-hello-lab`.**
-   With the exact same `SmallCNN` architecture and 3 epochs, adding
-   `transforms.Normalize((0.2860,), (0.3530,))` raised accuracy from `~0.866` (`00-hello-lab`) to
-   `~0.896` (seed 0/4) — a much larger effect than any reproducibility flag.
+4. **Accuracy is ~2.2 pp higher than in `00-hello-lab`, maybe because of input normalization.**
+   With the same `SmallCNN` and 3 epochs, the mean over the 5 seeds here is `0.889` (range
+   `0.876`–`0.898`) against `0.868` in `00-hello-lab`. The most visible change is
+   `transforms.Normalize((0.2860,), (0.3530,))`, but this is *not* a controlled comparison:
+   `00-hello-lab` is a single run (seed 42) of a different script that only calls
+   `torch.manual_seed` (no seeded DataLoader generator or `worker_init_fn`, `pin_memory=True`). Attributing the gain to normalization needs exercise 5 below.
 
 ---
 
@@ -248,6 +257,14 @@ After completing the experiment, try these (< 1 hour each):
    on both. Are the results identical?
 
 3. **CPU vs GPU**: Run with `--set device=cpu`. Is CPU more deterministic than GPU?
+
+4. **Why was deterministic mode faster?** Add a third variant: non-deterministic algorithms with
+   `cudnn.benchmark = False`. If it is as fast as deterministic mode, the autotuning cost explains
+   the gap; if it is as slow as non-deterministic mode, something else does.
+
+5. **Does normalization explain the ~2.2 pp over `00-hello-lab`?** In *this* script, run the 5
+   seeds with and without `transforms.Normalize`, everything else fixed, and compare the means
+   against the between-seed spread.
 
 ---
 

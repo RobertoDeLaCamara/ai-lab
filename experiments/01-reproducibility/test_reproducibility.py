@@ -4,12 +4,26 @@ These tests verify the seed-setting logic without requiring GPU or MLflow.
 Run with: uv run pytest experiments/01-reproducibility/ -v -m "not gpu"
 """
 
+import importlib.util
+import io
 import random
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")  # GPU group only; CI has no torch
+
+
+def _load_train_module():
+    """Import train.py from this folder (experiments are not a package)."""
+    pytest.importorskip("torchvision")
+    spec = importlib.util.spec_from_file_location(
+        "exp01_train", Path(__file__).with_name("train.py")
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class TestSeedSetting:
@@ -143,6 +157,46 @@ class TestModelWeightInitialization:
         conv2 = torch.nn.Conv2d(1, 32, 3)
 
         assert torch.equal(conv1.weight, conv2.weight), "Same seed → same weights"
+
+
+class TestModelHash:
+    """model_hash must change if and only if the weights change."""
+
+    @pytest.fixture(scope="class")
+    def train(self):
+        return _load_train_module()
+
+    def _model(self, train, seed=0):
+        torch.manual_seed(seed)
+        return train.SmallCNN(channels=4)
+
+    def test_same_weights_same_hash(self, train):
+        assert train.model_hash(self._model(train)) == train.model_hash(self._model(train))
+
+    def test_single_weight_change_changes_hash(self, train):
+        model = self._model(train)
+        before = train.model_hash(model)
+        with torch.no_grad():
+            first = next(model.parameters())
+            first.view(-1)[0] = torch.nextafter(first.view(-1)[0], torch.tensor(float("inf")))
+        assert train.model_hash(model) != before, "One ULP in one weight must change the hash"
+
+    def test_different_seed_different_hash(self, train):
+        assert train.model_hash(self._model(train, 0)) != train.model_hash(self._model(train, 1))
+
+    def test_hash_survives_save_load_roundtrip(self, train):
+        model = self._model(train)
+        buffer = io.BytesIO()
+        torch.save(model.state_dict(), buffer)
+        buffer.seek(0)
+        clone = train.SmallCNN(channels=4)
+        clone.load_state_dict(torch.load(buffer))
+        assert train.model_hash(clone) == train.model_hash(model)
+
+    def test_handles_zero_dim_buffers(self, train):
+        """BatchNorm's num_batches_tracked is a 0-d tensor."""
+        bn = torch.nn.BatchNorm2d(3)
+        assert len(train.model_hash(bn)) == 16
 
 
 class TestDataLoaderSeeding:

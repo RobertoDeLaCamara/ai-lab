@@ -98,6 +98,29 @@ papers-digest:
     uv run --no-sync python scripts/papers_digest.py
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Local LLM (Ollama)
+# ─────────────────────────────────────────────────────────────────────────────
+
+ollama_host := env("OLLAMA_HOST", "http://localhost:11434")
+ollama_model := env("OLLAMA_MODEL", "gemma4:12b")
+
+# Ask the local model; pipe context in: git diff | just ask "review this"
+ask *PROMPT:
+    @python3 scripts/ask.py "{{PROMPT}}"
+
+# Load the model and keep it in VRAM until `just llm-unload`
+llm-pin MODEL=ollama_model:
+    @python3 scripts/ollama_ctl.py pin "{{MODEL}}" --host "{{ollama_host}}"
+
+# Free the model's VRAM (do it before long GPU training runs)
+llm-unload MODEL=ollama_model:
+    @python3 scripts/ollama_ctl.py unload "{{MODEL}}" --host "{{ollama_host}}"
+
+# Show models loaded in Ollama and when they expire
+llm-ps:
+    @python3 scripts/ollama_ctl.py ps --host "{{ollama_host}}"
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Utilities
 # ─────────────────────────────────────────────────────────────────────────────
 

@@ -9,7 +9,11 @@ This script:
 5. Generates a summary report, CSV, and comparison plot under outputs/
 
 Usage:
-    uv run --no-sync python experiments/01-reproducibility/analyze.py [--epochs 3]
+    uv run --no-sync python experiments/01-reproducibility/analyze.py \
+        [--epochs 3] [--hash-version 2]
+
+Runs are compared only within one hash version (see HASH_VERSION in train.py): the results in
+the README were recorded with version 1, reproduce them with --hash-version 1.
 """
 
 from __future__ import annotations
@@ -27,7 +31,7 @@ from ailab import viz
 from ailab.tracking import tracking_uri
 
 
-def fetch_runs(epochs: int = 3) -> list[dict[str, Any]]:
+def fetch_runs(epochs: int = 3, hash_version: str = "2") -> list[dict[str, Any]]:
     """Fetch finished reproducibility runs from MLflow without requiring pandas."""
     mlflow.set_tracking_uri(tracking_uri())
 
@@ -45,6 +49,9 @@ def fetch_runs(epochs: int = 3) -> list[dict[str, Any]]:
         params = run.data.params
         metrics = run.data.metrics
         if params.get("train.epochs") != str(epochs):
+            continue
+        # Runs logged before hash_version existed used version 1 (torch.save bytes)
+        if params.get("hash_version", "1") != hash_version:
             continue
         if "seed" not in params or "deterministic" not in params:
             continue
@@ -211,10 +218,18 @@ def save_csv(records: list[dict[str, Any]], csv_path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Analyze 01-reproducibility MLflow runs")
     parser.add_argument("--epochs", type=int, default=3, help="Filter runs by train.epochs")
+    parser.add_argument(
+        "--hash-version",
+        default="2",
+        help="Only compare runs hashed this way (1 = README results, 2 = current train.py)",
+    )
     args = parser.parse_args()
 
-    print(f"Fetching runs (epochs={args.epochs}) from {tracking_uri()}...")
-    records = fetch_runs(epochs=args.epochs)
+    print(
+        f"Fetching runs (epochs={args.epochs}, hash_version={args.hash_version}) "
+        f"from {tracking_uri()}..."
+    )
+    records = fetch_runs(epochs=args.epochs, hash_version=args.hash_version)
 
     if not records:
         print("No matching runs found. Run the experiment first:")
