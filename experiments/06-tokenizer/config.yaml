@@ -1,0 +1,14 @@
+# Override with: --set key.sub=value
+data:
+  root: ~/data/ai-lab/tinystories
+  # Pinned revision of roneneldan/TinyStories on Hugging Face (licence CDLA-Sharing-1.0)
+  revision: f54c09fd23315a6f9c86f9dc80f725de7d8f9c64
+  valid_sha256: 6874bae9a4c1a4e7edcf0e53b86c17817e9cf881fc75ff2368da457b80c0585d
+  # Only the start of the 2.2 GB train file is downloaded: enough for the largest run of T6
+  download_mb: 400
+
+train_mb: 100  # T1, T2, T3, T5
+vocab_sizes: [512, 1024, 2048, 4096, 8192]
+no_split_mb: 10  # T4: without splitting into words, training is much slower
+scaling_mb: [20, 100, 400]  # T6
+workers: 8  # processes that count words; the machine has 22 cores, shared with other work

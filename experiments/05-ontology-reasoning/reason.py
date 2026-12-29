@@ -238,7 +238,16 @@ def planted() -> list[tuple[str, str, Graph]]:
     return graphs
 
 
+def shacl_detects(regime: str, typed: bool = True) -> list[int]:
+    """Positions in planted() of the graphs that SHACL rejects after inference."""
+    graphs = [g if typed else without_types(g) for _, _, g in planted()]
+    return [i for i, g in enumerate(graphs) if not build.check(infer(g, regime))[0]]
+
+
 def r5() -> None:
+    for typed in (True, False):
+        found = {regime: len(shacl_detects(regime, typed)) for regime in REGIMES}
+        print(f"  SHACL after inference, {'with' if typed else 'without'} types: {found}")
     for old, new, g in planted():
         print(f"  {old or '-'}  ->  {new or '(deleted)'}")
         print(f"    SHACL: {'accepted' if build.check(g)[0] else 'detected'}")

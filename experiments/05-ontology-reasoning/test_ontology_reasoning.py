@@ -77,6 +77,19 @@ def test_a_missing_result_is_invented_not_reported():
     assert g.value(CUR.ea, CUR.hasResult).toPython() is True
 
 
+def test_shacl_before_and_after_inference():
+    everything = list(range(1, 10))
+    assert reason.shacl_detects("none") == everything
+    assert reason.shacl_detects("rdfs") == everything
+    # 2 is the missing result, which the axioms fill in.
+    assert reason.shacl_detects("owlrl+axioms") == [1, *range(3, 10)]
+
+
+def test_without_types_shacl_needs_inference():
+    assert reason.shacl_detects("none", typed=False) == []
+    assert reason.shacl_detects("rdfs", typed=False) == list(range(1, 10))
+
+
 def test_hybrid_q3(small):
     g = reason.infer(small, "owlrl+axioms")
     assert reason.answer_text(g, reason.READY_HYBRID) == reason.build.answer(small, "q3")

@@ -94,8 +94,16 @@ gave then (`needs`, covered concepts) SPARQL already computed with property path
 The last four are missing data. For OWL, what is not written is unknown, so nothing is wrong. SHACL asks whether
 the data is complete; OWL asks what follows from it.
 
-R4 adds a point in favour of using both: with the types deleted, SHACL accepts a wrong value, because its shapes
-look for typed nodes. After RDFS inference it detects it.
+### R5: SHACL before and after inference
+Errors detected by SHACL, out of 9, when it runs on the graph after each kind of inference:
+
+| Data | No inference | After RDFS | After OWL RL | After OWL RL + axioms |
+|---|---|---|---|---|
+| With its types | 9 | 9 | 9 | **8** |
+| Types deleted | **0** | 9 | 9 | 8 |
+
+- The error lost with the axioms is the missing result: OWL has filled it in, so there is no gap to report.
+- Without types SHACL checks nothing, because its shapes look for typed nodes. RDFS recovers them and hides no error.
 
 ### R6: why Q3 is out of reach
 Adding one fact ("Tokenizer requires attention") *removes* Tokenizer from the answer. Inference only ever adds

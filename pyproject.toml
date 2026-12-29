@@ -26,9 +26,11 @@ graph = [
     "pyshacl>=0.40",
     "rdflib>=7.6",
 ]
+# Tokenizers, to compare with a reference BPE. 1.0 dropped training, hence <1. CPU only, also in CI.
+text = ["tokenizers>=0.22,<1"]
 
 [tool.uv]
-default-groups = ["dev", "viz", "graph"]
+default-groups = ["dev", "viz", "graph", "text"]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cu128" }]
