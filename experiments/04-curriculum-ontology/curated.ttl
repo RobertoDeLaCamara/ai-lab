@@ -42,7 +42,7 @@
 :exp-mixed-precision :roadmapKey "02-mixed-precision" ; :pathStep 0 ; :covers :number-formats .
 :exp-papers-workflow :roadmapKey "03-papers-workflow" ; :pathStep 0 ; :covers :paper-triage .
 :exp-tokenizer :roadmapKey "06-tokenizer" ; :pathStep 1 ; :covers :tokenization .
-:exp-embeddings :roadmapKey "Embeddings" ; :pathStep 1 ; :covers :text-embeddings .
+:exp-embeddings :roadmapKey "08-embeddings" ; :pathStep 1 ; :covers :text-embeddings .
 :exp-attention :roadmapKey "07-attention-from-scratch" ; :pathStep 1 ; :covers :attention .
 :exp-nanogpt :roadmapKey "nanoGPT-size model" ; :pathStep 1 ; :covers :transformer-lm .
 :exp-kv-cache :roadmapKey "KV cache" ; :pathStep 1 ; :covers :kv-cache .
@@ -97,3 +97,5 @@ paper:2612.40121 :supports :exp-graphrag .
 :finding-bpe-no-split a :Finding ; rdfs:label "Without splitting into words, BPE memorizes whole phrases of its training text"@en .
 :exp-attention :produced :finding-no-mask-copies .
 :finding-no-mask-copies a :Finding ; rdfs:label "Without the causal mask, the model learns to copy the next token"@en .
+:exp-embeddings :produced :finding-embeddings-barely-move .
+:finding-embeddings-barely-move a :Finding ; rdfs:label "A small language model reaches a good loss while its embeddings stay close to their random start"@en .

@@ -1,0 +1,21 @@
+# Override with: --set key.sub=value
+device: cuda
+# Hard cap for this process, as a fraction of the 16 GB: Ollama shares the GPU
+max_vram_fraction: 0.2
+
+word2vec:  # skip-gram with negative sampling
+  dim: 128
+  window: 5  # largest distance to a context token; each pair draws a distance from 1 to window
+  negatives: 5
+  passes: 10  # over the 20 MB of tokens of experiment 07
+  batch_size: 8192
+  lr: 0.003
+
+seeds: [0, 1, 2]  # E1
+grid:  # E3: one setting changed at a time from word2vec above
+  passes: [1, 3, 10]
+  dim: [32, 128, 256]
+  window: [2, 5, 10]
+
+neighbours: 10
+frequent: 500  # most frequent whole-word tokens, used by E2, E4 and E5

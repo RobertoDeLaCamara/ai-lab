@@ -1,0 +1,48 @@
+# Written on 2026-12-29, before training anything. Not to be edited to fit the results.
+# Every word must be a single token of the 4096-token BPE of experiment 06 (with its leading space).
+# Before any training, five, six, hundred and girls were replaced because they are not one token.
+
+# a : b :: c : d, four relations
+analogies:
+  gender:
+    - [boy, girl, he, she]
+    - [boy, girl, brother, sister]
+    - [mom, dad, she, he]
+    - [king, queen, prince, princess]
+    - [man, woman, boy, girl]
+    - [his, her, he, she]
+    - [dad, mom, brother, sister]
+    - [son, daughter, boy, girl]
+  plural:
+    - [cat, cats, dog, dogs]
+    - [toy, toys, ball, balls]
+    - [bird, birds, tree, trees]
+    - [friend, friends, flower, flowers]
+    - [car, cars, box, boxes]
+    - [hand, hands, eye, eyes]
+    - [book, books, toy, toys]
+  past:
+    - [run, ran, walk, walked]
+    - [see, saw, find, found]
+    - [play, played, jump, jumped]
+    - [go, went, come, came]
+    - [eat, ate, take, took]
+    - [look, looked, smile, smiled]
+    - [give, gave, make, made]
+  opposite:
+    - [big, small, happy, sad]
+    - [big, small, hot, cold]
+    - [up, down, in, out]
+    - [good, bad, happy, sad]
+    - [day, night, hot, cold]
+    - [open, close, start, stop]
+    - [fast, slow, big, small]
+
+# Groups of words that belong together
+categories:
+  colors: [red, blue, green, yellow, pink, purple, orange, white, black, brown]
+  animals: [dog, cat, bird, fish, bear, rabbit, lion, frog, duck, horse]
+  family: [mom, dad, sister, brother, mommy, daddy, grandma, grandpa, baby, family]
+  emotions: [happy, sad, angry, scared, excited, proud, surprised, sorry, worried, glad]
+  quantities: [one, two, three, four, ten, many, few, some, all, both]
+  past_verbs: [ran, saw, found, played, jumped, went, came, took, smiled, made]

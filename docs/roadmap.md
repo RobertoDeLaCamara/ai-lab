@@ -32,7 +32,7 @@ Goal: a reproducible chain from code to tracked result.
 ## Phase 1 · LLMs from the inside
 Goal: understand every block of a decoder-only transformer by building and probing it.
 - [x] 06-tokenizer: train a BPE tokenizer on TinyStories, inspect merges
-- [ ] Embeddings: word2vec vs learned embeddings, visualize with t-SNE/UMAP
+- [x] 08-embeddings: word2vec vs learned embeddings, visualize with PCA and t-SNE
 - [x] 07-attention-from-scratch: causal self-attention, compare with `scaled_dot_product_attention`
 - [ ] nanoGPT-size model on TinyStories, loss curve vs parameters (mini scaling law)
 - [ ] KV cache: implement it, measure latency per token with and without
