@@ -43,7 +43,7 @@
 :exp-papers-workflow :roadmapKey "03-papers-workflow" ; :pathStep 0 ; :covers :paper-triage .
 :exp-tokenizer :roadmapKey "06-tokenizer" ; :pathStep 1 ; :covers :tokenization .
 :exp-embeddings :roadmapKey "Embeddings" ; :pathStep 1 ; :covers :text-embeddings .
-:exp-attention :roadmapKey "Attention from scratch" ; :pathStep 1 ; :covers :attention .
+:exp-attention :roadmapKey "07-attention-from-scratch" ; :pathStep 1 ; :covers :attention .
 :exp-nanogpt :roadmapKey "nanoGPT-size model" ; :pathStep 1 ; :covers :transformer-lm .
 :exp-kv-cache :roadmapKey "KV cache" ; :pathStep 1 ; :covers :kv-cache .
 :exp-quantization :roadmapKey "Quantization" ; :pathStep 1 ; :covers :quantization ; :requires :lm-evaluation .
@@ -95,3 +95,5 @@ paper:2612.40121 :supports :exp-graphrag .
 :finding-owl-fills-gaps a :Finding ; rdfs:label "OWL infers missing data instead of reporting it"@en .
 :exp-tokenizer :produced :finding-bpe-no-split .
 :finding-bpe-no-split a :Finding ; rdfs:label "Without splitting into words, BPE memorizes whole phrases of its training text"@en .
+:exp-attention :produced :finding-no-mask-copies .
+:finding-no-mask-copies a :Finding ; rdfs:label "Without the causal mask, the model learns to copy the next token"@en .

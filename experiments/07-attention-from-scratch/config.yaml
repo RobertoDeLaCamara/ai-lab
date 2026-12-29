@@ -1,0 +1,26 @@
+# Override with: --set key.sub=value
+device: cuda
+# Hard cap for this process, as a fraction of the 16 GB: Ollama shares the GPU
+max_vram_fraction: 0.2
+
+data:
+  train_mb: 20  # of the TinyStories train file downloaded by experiment 06
+  vocab_size: 4096  # the BPE of experiment 06, trained on the same 20 MB
+
+model:  # the small model of A3, A5 and A6
+  dim: 128
+  layers: 2
+  heads: 4
+  context: 128
+
+train:
+  steps: 1500
+  batch_size: 64
+  lr: 0.003
+  seeds: [0, 1, 2]
+  eval_batches: 50  # fixed windows of the validation file
+
+benchmark:  # A2
+  lengths: [256, 1024, 4096]
+  heads: 8
+  head_dim: 64
