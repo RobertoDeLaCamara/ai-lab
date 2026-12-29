@@ -10,7 +10,7 @@ This script:
 
 Usage:
     uv run --no-sync python experiments/01-reproducibility/analyze.py \
-        [--epochs 3] [--hash-version 2]
+        [--epochs 3] [--hash-version 2] [--mixed-precision]
 
 Runs are compared only within one hash version (see HASH_VERSION in train.py): the results in
 the README were recorded with version 1, reproduce them with --hash-version 1.
@@ -31,7 +31,9 @@ from ailab import viz
 from ailab.tracking import tracking_uri
 
 
-def fetch_runs(epochs: int = 3, hash_version: str = "2") -> list[dict[str, Any]]:
+def fetch_runs(
+    epochs: int = 3, hash_version: str = "2", mixed_precision: bool = False
+) -> list[dict[str, Any]]:
     """Fetch finished reproducibility runs from MLflow without requiring pandas."""
     mlflow.set_tracking_uri(tracking_uri())
 
@@ -52,6 +54,15 @@ def fetch_runs(epochs: int = 3, hash_version: str = "2") -> list[dict[str, Any]]
             continue
         # Runs logged before hash_version existed used version 1 (torch.save bytes)
         if params.get("hash_version", "1") != hash_version:
+            continue
+        # Runs logged before mixed_precision existed were all float32
+        if params.get("mixed_precision", "False") != str(mixed_precision):
+            continue
+        # Exercise 4 runs set cudnn_benchmark explicitly: see analyze_benchmark.py
+        if params.get("cudnn_benchmark", "None") != "None":
+            continue
+        # Side studies (exercise 5: analyze_normalize.py) label their runs
+        if params.get("exercise", "None") != "None":
             continue
         if "seed" not in params or "deterministic" not in params:
             continue
@@ -223,13 +234,23 @@ def main() -> None:
         default="2",
         help="Only compare runs hashed this way (1 = README results, 2 = current train.py)",
     )
+    parser.add_argument(
+        "--mixed-precision",
+        action="store_true",
+        help="Analyze the autocast runs instead of the float32 ones",
+    )
     args = parser.parse_args()
 
     print(
-        f"Fetching runs (epochs={args.epochs}, hash_version={args.hash_version}) "
+        f"Fetching runs (epochs={args.epochs}, hash_version={args.hash_version}, "
+        f"mixed_precision={args.mixed_precision}) "
         f"from {tracking_uri()}..."
     )
-    records = fetch_runs(epochs=args.epochs, hash_version=args.hash_version)
+    records = fetch_runs(
+        epochs=args.epochs,
+        hash_version=args.hash_version,
+        mixed_precision=args.mixed_precision,
+    )
 
     if not records:
         print("No matching runs found. Run the experiment first:")
@@ -242,8 +263,9 @@ def main() -> None:
 
     output_dir = Path(__file__).parent / "outputs"
     output_dir.mkdir(exist_ok=True)
-    save_plot(det_results, nondet_results, output_dir / "variance_comparison.png")
-    save_csv(records, output_dir / "results.csv")
+    suffix = "_amp" if args.mixed_precision else ""
+    save_plot(det_results, nondet_results, output_dir / f"variance_comparison{suffix}.png")
+    save_csv(records, output_dir / f"results{suffix}.csv")
 
 
 if __name__ == "__main__":

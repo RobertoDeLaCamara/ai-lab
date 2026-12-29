@@ -2,7 +2,7 @@
 """Weekly papers digest: HF Daily Papers + arXiv, filtered by roadmap phase.
 
 Usage:
-    uv run python scripts/papers_digest.py                 # last 7 days, ending yesterday
+    uv run python scripts/papers_digest.py                 # 7 days, ending lag_days ago
     uv run python scripts/papers_digest.py --end 2026-12-03 --dry-run
 
 Writes papers/inbox/YYYY-WW.md (ISO year and week of the window's end date).
@@ -244,6 +244,14 @@ def render(
     return "\n".join(lines)
 
 
+def window(
+    cfg: dict[str, Any], today: dt.date, end: dt.date | None = None
+) -> tuple[dt.date, dt.date]:
+    """First and last day to fetch. Without an explicit end, stop lag_days before today."""
+    end = end or today - dt.timedelta(days=int(cfg["lag_days"]))
+    return end - dt.timedelta(days=int(cfg["window_days"]) - 1), end
+
+
 def output_path(out_dir: Path, end: dt.date) -> Path:
     year, week, _ = end.isocalendar()
     return out_dir / f"{year}-{week:02d}.md"
@@ -253,15 +261,14 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", default="configs/papers.yaml")
     ap.add_argument(
-        "--end", type=dt.date.fromisoformat, help="last day of window (default: yesterday)"
+        "--end", type=dt.date.fromisoformat, help="last day of window (default: lag_days ago)"
     )
     ap.add_argument("--dry-run", action="store_true", help="print instead of writing the file")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
-    end = args.end or (dt.date.today() - dt.timedelta(days=1))
-    start = end - dt.timedelta(days=int(cfg["window_days"]) - 1)
+    start, end = window(cfg, dt.date.today(), args.end)
 
     session = requests.Session()
     session.headers["User-Agent"] = USER_AGENT

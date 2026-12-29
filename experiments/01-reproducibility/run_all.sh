@@ -7,6 +7,9 @@
 #   B  (non-deterministic, first):  seeds 0-4, deterministic=false
 #   B' (non-deterministic, repeat): seeds 0-4, deterministic=false
 #
+# Extra arguments go to every train.py call, e.g. exercise 1:
+#   ./experiments/01-reproducibility/run_all.sh --set mixed_precision=true
+#
 # After running, analyze with:
 #   uv run python experiments/01-reproducibility/analyze.py
 
@@ -40,7 +43,8 @@ for deterministic in true false; do
 
             uv run --no-sync python experiments/01-reproducibility/train.py \
                 --set seed="$seed" \
-                --set deterministic="$deterministic"
+                --set deterministic="$deterministic" \
+                "$@"
 
             echo ""
         done

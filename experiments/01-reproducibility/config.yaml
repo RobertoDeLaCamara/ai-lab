@@ -11,9 +11,15 @@ train:
 
 data:
   root: ~/data/ai-lab/torchvision
+  normalize: true  # false feeds raw [0, 1] pixels, like 00-hello-lab
 
 # Reproducibility settings
 seed: 0
 deterministic: true  # false to measure cuDNN variance
+cudnn_benchmark: null  # null = opposite of deterministic; true/false sets it independently
+mixed_precision: false  # true runs the forward pass under torch.autocast (bfloat16)
+
+exercise: null  # label for side studies; analyze.py ignores runs that set it
 
 device: cuda
+num_threads: null  # CPU threads; null = PyTorch default. Changes the results on CPU

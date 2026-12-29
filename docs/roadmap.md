@@ -13,7 +13,7 @@ Colab/Kaggle GPU, only slower.
 Goal: a reproducible chain from code to tracked result.
 - [x] 00-hello-lab: tiny CNN on FashionMNIST on the GPU, logged in MLflow (params, metrics, model, `nvidia-smi`)
 - [x] 01-reproducibility: same seed twice → same metrics; measure the non-determinism of cuDNN
-- [ ] 02-mixed-precision: fp32 vs bf16/fp16 autocast, speed and accuracy on the 5060 Ti
+- [x] 02-mixed-precision: fp32 vs bf16/fp16 autocast, speed and accuracy on the 5060 Ti
 - [ ] 03-papers-workflow: one week of `papers/inbox` triaged into `papers/queue.md`
 
 ## Phase 1 · LLMs from the inside

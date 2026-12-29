@@ -1,6 +1,10 @@
 # Weekly papers digest: HF Daily Papers + arXiv (cs.LG, cs.CL), filtered by roadmap phase.
 # Keywords match title + abstract, case-insensitive, on word boundaries.
 window_days: 7
+# The window ends this many days before the run. arXiv announces papers days after submission (later
+# around weekends and holidays): on Monday 2026-12-28 a window ending on Sunday missed 428 of 1599.
+# With 5, the Monday job covers Thursday to Wednesday.
+lag_days: 5
 arxiv:
   categories: [cs.LG, cs.CL]
   page_size: 500
@@ -30,6 +34,7 @@ exclude:
   - 5G
   - jailbreak
 
+# Numbers must match docs/roadmap.md (checked by tests/test_papers_digest.py).
 phases:
   "0 · Lab setup":
     - mlops
@@ -48,13 +53,16 @@ phases:
     - scaling law
     - quantization
     - speculative decoding
-  "2 · Agents":
-    - agent
-    - agentic
-    - tool use
-    - function calling
-    - planning
-    - multi-agent
+  "2 · Fine-tuning & PEFT":
+    - fine-tuning
+    - LoRA
+    - QLoRA
+    - PEFT
+    - parameter-efficient
+    - low-rank adaptation
+    - prompt tuning
+    - prefix tuning
+    - soft prompt
   "3 · Interpretability":
     - interpretability
     - mechanistic
@@ -63,7 +71,14 @@ phases:
     - activation patching
     - linear probe
     - feature attribution
-  "4 · New architectures":
+  "4 · Agents":
+    - agent
+    - agentic
+    - tool use
+    - function calling
+    - planning
+    - multi-agent
+  "5 · New architectures":
     - state space model
     - Mamba
     - linear attention
@@ -71,20 +86,20 @@ phases:
     - diffusion language model
     - hypernetwork
     - Hopfield
-  "5 · Modern classical ML":
+  "6 · Modern classical ML":
     - gradient boosting
     - tabular
     - TabPFN
     - Gaussian process
     - conformal prediction
     - causal inference
-  "6 · World models":
+  "7 · World models":
     - world model
     - model-based reinforcement learning
     - video prediction
     - JEPA
     - latent dynamics
-  "7 · Ontologies & knowledge graphs":
+  "8 · Ontologies & knowledge graphs":
     - knowledge graph
     - ontology
     - GraphRAG

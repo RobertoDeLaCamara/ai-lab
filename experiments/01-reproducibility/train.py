@@ -60,14 +60,16 @@ class SmallCNN(nn.Module):
         return self.fc(self.conv(x))
 
 
-def set_seed(seed: int, deterministic: bool) -> None:
+def set_seed(seed: int, deterministic: bool, cudnn_benchmark: bool | None = None) -> None:
     """Set all random seeds and configure deterministic behavior.
 
     This must be called BEFORE creating any tensors, models, or data loaders.
 
     Args:
         seed: Random seed for all generators.
-        deterministic: If True, enable full deterministic mode (slower but reproducible).
+        deterministic: If True, enable full deterministic mode.
+        cudnn_benchmark: Override cuDNN autotuning. None keeps the default for the mode:
+            off when deterministic, on otherwise.
     """
     # Python's random
     random.seed(seed)
@@ -95,6 +97,9 @@ def set_seed(seed: int, deterministic: bool) -> None:
         torch.backends.cudnn.deterministic = False
         torch.use_deterministic_algorithms(False)
 
+    if cudnn_benchmark is not None:
+        torch.backends.cudnn.benchmark = cudnn_benchmark
+
 
 def worker_init_fn(worker_id: int) -> None:
     """Initialize each DataLoader worker with a deterministic seed.
@@ -115,12 +120,10 @@ def get_dataloaders(cfg: dict) -> tuple[DataLoader, DataLoader]:
     - Use a Generator with fixed seed for shuffling
     - Use worker_init_fn to seed each worker
     """
-    transform = transforms.Compose(
-        [
-            transforms.ToTensor(),
-            transforms.Normalize((0.2860,), (0.3530,)),  # FashionMNIST mean/std
-        ]
-    )
+    steps = [transforms.ToTensor()]
+    if cfg["data"]["normalize"]:
+        steps.append(transforms.Normalize((0.2860,), (0.3530,)))  # FashionMNIST mean/std
+    transform = transforms.Compose(steps)
     root = Path(cfg["data"]["root"]).expanduser()
 
     train_ds = datasets.FashionMNIST(root, train=True, download=True, transform=transform)
@@ -178,14 +181,20 @@ def train_epoch(
     optimizer: torch.optim.Optimizer,
     criterion: nn.Module,
     device: torch.device,
+    mixed_precision: bool = False,
 ) -> float:
-    """Train for one epoch, return average loss."""
+    """Train for one epoch, return average loss.
+
+    With mixed_precision, only the forward pass and the loss run under autocast. bfloat16 has the
+    same exponent range as float32, so no GradScaler is needed and autocast is the only change.
+    """
     model.train()
     total_loss = 0.0
     for X, y in loader:
         X, y = X.to(device), y.to(device)
         optimizer.zero_grad()
-        loss = criterion(model(X), y)
+        with torch.autocast(device.type, dtype=torch.bfloat16, enabled=mixed_precision):
+            loss = criterion(model(X), y)
         loss.backward()
         optimizer.step()
         total_loss += loss.item() * X.size(0)
@@ -198,6 +207,7 @@ def evaluate(
     loader: DataLoader,
     criterion: nn.Module,
     device: torch.device,
+    mixed_precision: bool = False,
 ) -> tuple[float, float]:
     """Evaluate model, return (loss, accuracy)."""
     model.eval()
@@ -205,8 +215,10 @@ def evaluate(
     correct = 0
     for X, y in loader:
         X, y = X.to(device), y.to(device)
-        logits = model(X)
-        total_loss += criterion(logits, y).item() * X.size(0)
+        with torch.autocast(device.type, dtype=torch.bfloat16, enabled=mixed_precision):
+            logits = model(X)
+            loss = criterion(logits, y)
+        total_loss += loss.item() * X.size(0)
         correct += (logits.argmax(1) == y).sum().item()
     n = len(loader.dataset)
     return total_loss / n, correct / n
@@ -231,12 +243,20 @@ def main():
     cfg = load_config(args.config, args.overrides)
     seed = cfg["seed"]
     deterministic = cfg["deterministic"]
+    mixed_precision = cfg["mixed_precision"]
+    cudnn_benchmark = cfg["cudnn_benchmark"]
     device = torch.device(cfg["device"])
 
-    print(f"Configuration: seed={seed}, deterministic={deterministic}, device={device}")
+    print(
+        f"Configuration: seed={seed}, deterministic={deterministic}, "
+        f"mixed_precision={mixed_precision}, cudnn_benchmark={cudnn_benchmark}, device={device}"
+    )
 
     # IMPORTANT: Set seed before ANY tensor/model creation
-    set_seed(seed, deterministic)
+    set_seed(seed, deterministic, cudnn_benchmark)
+
+    if cfg["num_threads"] is not None:
+        torch.set_num_threads(cfg["num_threads"])
 
     # Create data loaders (uses the seed via generator)
     train_loader, test_loader = get_dataloaders(cfg)
@@ -248,7 +268,11 @@ def main():
 
     # Run name encodes the key parameters for easy filtering
     det_str = "det" if deterministic else "nondet"
-    run_name = f"01-reproducibility-s{seed}-{det_str}"
+    amp_str = "-amp" if mixed_precision else ""
+    bench_str = "" if cudnn_benchmark is None else f"-bench{int(cudnn_benchmark)}"
+    run_name = f"01-reproducibility-s{seed}-{det_str}{amp_str}{bench_str}"
+    if not cfg["data"]["normalize"]:
+        run_name += "-nonorm"
 
     with start_run(run_name, cfg, seed=str(seed), deterministic=str(deterministic)):
         import mlflow
@@ -256,14 +280,20 @@ def main():
         start_time = time.perf_counter()
 
         for epoch in range(cfg["train"]["epochs"]):
-            train_loss = train_epoch(model, train_loader, optimizer, criterion, device)
-            test_loss, test_acc = evaluate(model, test_loader, criterion, device)
+            epoch_start = time.perf_counter()
+            train_loss = train_epoch(
+                model, train_loader, optimizer, criterion, device, mixed_precision
+            )
+            test_loss, test_acc = evaluate(model, test_loader, criterion, device, mixed_precision)
+            # .item() in both loops already waited for the GPU, so this is real elapsed time
+            epoch_time = time.perf_counter() - epoch_start
 
             mlflow.log_metrics(
                 {
                     "train_loss": train_loss,
                     "test_loss": test_loss,
                     "test_accuracy": test_acc,
+                    "epoch_time_sec": epoch_time,
                 },
                 step=epoch,
             )

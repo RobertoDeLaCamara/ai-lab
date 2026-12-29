@@ -1,0 +1,18 @@
+# Override with: --set key.sub=value
+seed: 0
+device: cuda
+precision: fp32  # fp32 | bf16 | fp16 (with GradScaler) | fp16-noscaler
+
+model:
+  name: resnet18  # resnet18 | small (the CNN of experiments 00 and 01)
+
+train:
+  epochs: 3
+  batch_size: 256
+  lr: 0.001
+
+data:
+  root: ~/data/ai-lab/torchvision
+
+# Hard cap for this process, as a fraction of the 16 GB: Ollama shares the GPU
+max_vram_fraction: 0.2
