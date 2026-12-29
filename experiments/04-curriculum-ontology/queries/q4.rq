@@ -1,0 +1,7 @@
+# Which queued papers support an experiment, and which support none?
+PREFIX : <https://example.org/ai-lab/curriculum#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?paper ?experiment WHERE {
+  ?p a :Paper ; rdfs:label ?paper .
+  OPTIONAL { ?p :supports/rdfs:label ?experiment }
+} ORDER BY ?paper

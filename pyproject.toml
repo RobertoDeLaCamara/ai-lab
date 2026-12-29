@@ -20,9 +20,15 @@ viz = ["matplotlib>=3.9", "scikit-learn>=1.5"]
 gpu = ["torch>=2.7", "torchvision>=0.22"]
 # Interactive cells (# %%) in Antigravity / VS Code. Never in CI.
 interactive = ["ipykernel>=6.29"]
+# RDF, SPARQL, SHACL and inference. Small and CPU only, so it is also installed in CI.
+graph = [
+    "owlrl>=7.6",
+    "pyshacl>=0.40",
+    "rdflib>=7.6",
+]
 
 [tool.uv]
-default-groups = ["dev", "viz"]
+default-groups = ["dev", "viz", "graph"]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cu128" }]

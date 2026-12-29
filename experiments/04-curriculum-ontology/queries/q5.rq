@@ -1,0 +1,10 @@
+# Which concept, not covered yet, do the most pending core experiments need?
+PREFIX : <https://example.org/ai-lab/curriculum#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?name (COUNT(DISTINCT ?exp) AS ?experiments) WHERE {
+  ?exp :core true ; :done false .
+  ?exp (:requires/:buildsOn*)|(:covers/:buildsOn+) ?concept .
+  ?concept rdfs:label ?name .
+  FILTER NOT EXISTS { ?exp :covers ?concept }
+  FILTER NOT EXISTS { ?other :covers ?concept ; :done true }
+} GROUP BY ?concept ?name ORDER BY DESC(?experiments) ?name

@@ -1,0 +1,7 @@
+# Which findings correct an earlier finding?
+PREFIX : <https://example.org/ai-lab/curriculum#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?earlier ?corrected_by WHERE {
+  ?new :corrects ?old ; rdfs:label ?corrected_by .
+  ?old rdfs:label ?earlier .
+} ORDER BY ?earlier

@@ -1,0 +1,95 @@
+@prefix : <https://example.org/ai-lab/curriculum#> .
+@prefix paper: <https://arxiv.org/abs/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Written by hand: what the repo does not say in a structured way. Status, phase, titles and papers are
+# extracted by build.py; do not repeat them here.
+
+# --- Concepts ---
+:seed-variance a :Concept ; rdfs:label "Variance between seeds"@en .
+:determinism a :Concept ; rdfs:label "Bit-exact reproducibility"@en .
+:number-formats a :Concept ; rdfs:label "Floating-point formats (fp32, bf16, fp16)"@en .
+:paper-triage a :Concept ; rdfs:label "Triage of papers"@en .
+:tokenization a :Concept ; rdfs:label "Tokenization"@en .
+:text-embeddings a :Concept ; rdfs:label "Text embeddings"@en ; :buildsOn :tokenization .
+:attention a :Concept ; rdfs:label "Self-attention"@en .
+:transformer-lm a :Concept ; rdfs:label "Transformer language model"@en ; :buildsOn :tokenization, :attention, :text-embeddings .
+:kv-cache a :Concept ; rdfs:label "KV cache"@en ; :buildsOn :attention .
+:quantization a :Concept ; rdfs:label "Quantization"@en ; :buildsOn :number-formats .
+:lm-evaluation a :Concept ; rdfs:label "Evaluation of language models"@en ; :buildsOn :transformer-lm .
+:serving-cost a :Concept ; rdfs:label "Cost of serving a model"@en ; :buildsOn :kv-cache .
+:lora a :Concept ; rdfs:label "LoRA"@en ; :buildsOn :transformer-lm .
+:qlora a :Concept ; rdfs:label "QLoRA"@en ; :buildsOn :lora, :quantization .
+:retrieval a :Concept ; rdfs:label "Retrieval and its metrics"@en .
+:rag a :Concept ; rdfs:label "Retrieval-augmented generation"@en ; :buildsOn :retrieval .
+:tool-calling a :Concept ; rdfs:label "Tool calling"@en .
+:agent-evaluation a :Concept ; rdfs:label "Evaluation of agents"@en ; :buildsOn :tool-calling .
+:gradient-boosting a :Concept ; rdfs:label "Gradient boosting"@en .
+:conformal-prediction a :Concept ; rdfs:label "Conformal prediction"@en .
+:forecasting a :Concept ; rdfs:label "Time series forecasting"@en .
+:calibration-drift a :Concept ; rdfs:label "Calibration and drift"@en .
+:rdf-modelling a :Concept ; rdfs:label "Modelling with RDF and OWL"@en .
+:sparql a :Concept ; rdfs:label "SPARQL"@en ; :buildsOn :rdf-modelling .
+:shacl a :Concept ; rdfs:label "SHACL"@en ; :buildsOn :rdf-modelling .
+:ontology-reasoning a :Concept ; rdfs:label "Ontology reasoning"@en ; :buildsOn :rdf-modelling .
+:graph-extraction a :Concept ; rdfs:label "Extraction of entities and relations into a graph"@en ; :buildsOn :rdf-modelling .
+:graphrag a :Concept ; rdfs:label "GraphRAG"@en ; :buildsOn :rag, :graph-extraction .
+:sparse-autoencoder a :Concept ; rdfs:label "Sparse autoencoder"@en ; :buildsOn :transformer-lm .
+
+# --- Experiments: every core one, plus the optional ones another entry needs ---
+:exp-hello-lab :roadmapKey "00-hello-lab" ; :pathStep 0 .
+:exp-reproducibility :roadmapKey "01-reproducibility" ; :pathStep 0 ; :covers :seed-variance, :determinism .
+:exp-mixed-precision :roadmapKey "02-mixed-precision" ; :pathStep 0 ; :covers :number-formats .
+:exp-papers-workflow :roadmapKey "03-papers-workflow" ; :pathStep 0 ; :covers :paper-triage .
+:exp-tokenizer :roadmapKey "Tokenizer" ; :pathStep 1 ; :covers :tokenization .
+:exp-embeddings :roadmapKey "Embeddings" ; :pathStep 1 ; :covers :text-embeddings .
+:exp-attention :roadmapKey "Attention from scratch" ; :pathStep 1 ; :covers :attention .
+:exp-nanogpt :roadmapKey "nanoGPT-size model" ; :pathStep 1 ; :covers :transformer-lm .
+:exp-kv-cache :roadmapKey "KV cache" ; :pathStep 1 ; :covers :kv-cache .
+:exp-quantization :roadmapKey "Quantization" ; :pathStep 1 ; :covers :quantization ; :requires :lm-evaluation .
+:exp-lm-evaluation :roadmapKey "LLM evaluation" ; :pathStep 1 ; :covers :lm-evaluation .
+:exp-serving-cost :roadmapKey "Serving cost" ; :pathStep 1 ; :covers :serving-cost ; :requires :quantization .
+:exp-lora :roadmapKey "LoRA on a" ; :pathStep 5 ; :covers :lora .
+:exp-qlora :roadmapKey "QLoRA" ; :pathStep 5 ; :covers :qlora .
+:exp-sparse-autoencoder :roadmapKey "Sparse autoencoder" ; :covers :sparse-autoencoder .
+:exp-rag-baseline :roadmapKey "RAG baseline" ; :pathStep 2 ; :covers :retrieval, :rag ; :requires :text-embeddings .
+:exp-tool-loop :roadmapKey "Tool-calling loop" ; :pathStep 2 ; :covers :tool-calling .
+:exp-agent-harness :roadmapKey "Evaluating agents" ; :pathStep 2 ; :covers :agent-evaluation .
+:exp-boosting :roadmapKey "Gradient boosting" ; :pathStep 4 ; :covers :gradient-boosting .
+:exp-conformal :roadmapKey "Conformal prediction" ; :pathStep 4 ; :covers :conformal-prediction .
+:exp-forecasting :roadmapKey "Time series forecasting" ; :pathStep 4 ; :covers :forecasting ; :requires :gradient-boosting .
+:exp-drift :roadmapKey "Drift and calibration" ; :pathStep 4 ; :covers :calibration-drift .
+:exp-ontology :roadmapKey "04-curriculum-ontology" ; :pathStep 1 ; :covers :rdf-modelling, :sparql, :shacl .
+:exp-reasoning :roadmapKey "05-ontology-reasoning" ; :pathStep 1 ; :covers :ontology-reasoning .
+:exp-graph-extraction :roadmapKey "LLM-based entity" ; :pathStep 3 ; :covers :graph-extraction .
+:exp-graphrag :roadmapKey "GraphRAG vs plain RAG" ; :pathStep 3 ; :covers :graphrag .
+
+# --- Papers ---
+paper:2612.40502 :supports :exp-kv-cache .
+paper:1706.03762 :supports :exp-attention .
+paper:2612.36745 :supports :exp-sparse-autoencoder .
+paper:2612.39727 :supports :exp-agent-harness .
+paper:2612.34915 :supports :exp-graph-extraction .
+paper:2612.40121 :supports :exp-graphrag .
+
+# --- Findings ---
+:exp-reproducibility :produced :finding-noise-small .
+:finding-noise-small a :Finding ; rdfs:label "cuDNN non-determinism moves accuracy by 0.044 pp on average"@en .
+:exp-reproducibility :produced :finding-noise-repeated .
+:finding-noise-repeated a :Finding ; rdfs:label "Repeated, cuDNN non-determinism moves accuracy by 0.100 pp on average"@en ; :corrects :finding-noise-small .
+:exp-reproducibility :produced :finding-normalize-all .
+:finding-normalize-all a :Finding ; rdfs:label "Input normalization may explain the 2.2 pp gap with hello-lab"@en .
+:exp-reproducibility :produced :finding-normalize-part .
+:finding-normalize-part a :Finding ; rdfs:label "Input normalization explains 0.93 pp; most of the rest is the choice of seed"@en ; :corrects :finding-normalize-all .
+:exp-reproducibility :produced :finding-autotuning .
+:finding-autotuning a :Finding ; rdfs:label "cudnn.benchmark costs about 4.6 s, practically all in the first epoch"@en .
+:exp-reproducibility :produced :finding-threads .
+:finding-threads a :Finding ; rdfs:label "On the CPU, the number of threads changes the result"@en .
+:exp-mixed-precision :produced :finding-bf16-resnet .
+:finding-bf16-resnet a :Finding ; rdfs:label "bf16 trains ResNet-18 1.8 times faster with 37 % less memory"@en .
+:exp-mixed-precision :produced :finding-small-cnn .
+:finding-small-cnn a :Finding ; rdfs:label "Autocast does not speed up the small CNN"@en .
+:exp-ontology :produced :finding-roadmap-faults .
+:finding-roadmap-faults a :Finding ; rdfs:label "The curriculum data showed two ordering faults in the roadmap"@en .
+:exp-reasoning :produced :finding-owl-fills-gaps .
+:finding-owl-fills-gaps a :Finding ; rdfs:label "OWL infers missing data instead of reporting it"@en .

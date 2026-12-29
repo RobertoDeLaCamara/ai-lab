@@ -1,0 +1,13 @@
+# Which core experiments come before something they need? (should be empty)
+PREFIX : <https://example.org/ai-lab/curriculum#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?step ?experiment ?missing WHERE {
+  ?exp :core true ; :done false ; :pathStep ?step ; :position ?position ; rdfs:label ?experiment .
+  ?exp (:requires/:buildsOn*)|(:covers/:buildsOn+) ?concept .
+  ?concept rdfs:label ?missing .
+  FILTER NOT EXISTS { ?exp :covers ?concept }
+  FILTER NOT EXISTS {
+    ?other :covers ?concept ; :core true ; :pathStep ?other_step ; :position ?other_position .
+    FILTER (?other_step < ?step || (?other_step = ?step && ?other_position < ?position))
+  }
+} ORDER BY ?step ?position ?missing

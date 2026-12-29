@@ -1,0 +1,42 @@
+@prefix : <https://example.org/ai-lab/curriculum#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Schema only. Every term is needed by at least one competency question (see README.md).
+
+<https://example.org/ai-lab/curriculum> a owl:Ontology ;
+    rdfs:label "Curriculum of a personal AI lab"@en .
+
+:Phase a owl:Class ; rdfs:label "Phase"@en ;
+    rdfs:comment "A block of the roadmap. Its number is a label, not the order of work."@en .
+:Experiment a owl:Class ; rdfs:label "Experiment"@en ;
+    rdfs:comment "One line of the roadmap."@en .
+:Concept a owl:Class ; rdfs:label "Concept"@en ;
+    rdfs:comment "Something to understand. Covered when a finished experiment covers it."@en .
+:Paper a owl:Class ; rdfs:label "Paper"@en ;
+    rdfs:comment "An entry of the reading queue."@en .
+:Finding a owl:Class ; rdfs:label "Finding"@en ;
+    rdfs:comment "A claim supported by the results of an experiment."@en .
+
+:inPhase a owl:ObjectProperty ; rdfs:domain :Experiment ; rdfs:range :Phase .
+:covers a owl:ObjectProperty ; rdfs:domain :Experiment ; rdfs:range :Concept ;
+    rdfs:comment "Doing the experiment teaches the concept."@en .
+:requires a owl:ObjectProperty ; rdfs:domain :Experiment ; rdfs:range :Concept ;
+    rdfs:comment "Needed by this experiment only. What the covered concepts build on is not repeated here."@en .
+:buildsOn a owl:ObjectProperty ; rdfs:domain :Concept ; rdfs:range :Concept ;
+    rdfs:comment "Direct prerequisite between concepts. Chains are followed by the queries."@en .
+:supports a owl:ObjectProperty ; rdfs:domain :Paper ; rdfs:range :Experiment .
+:produced a owl:ObjectProperty ; rdfs:domain :Experiment ; rdfs:range :Finding .
+:corrects a owl:ObjectProperty ; rdfs:domain :Finding ; rdfs:range :Finding .
+
+:done a owl:DatatypeProperty ; rdfs:domain :Experiment ; rdfs:range xsd:boolean .
+:core a owl:DatatypeProperty ; rdfs:domain :Experiment ; rdfs:range xsd:boolean .
+:hasResult a owl:DatatypeProperty ; rdfs:domain :Experiment ; rdfs:range xsd:boolean ;
+    rdfs:comment "The README of the experiment has a filled-in Result section."@en .
+:pathStep a owl:DatatypeProperty ; rdfs:domain :Experiment ; rdfs:range xsd:integer ;
+    rdfs:comment "Step of the recommended path. Experiments with the same step can go in parallel."@en .
+:position a owl:DatatypeProperty ; rdfs:domain :Experiment ; rdfs:range xsd:integer ;
+    rdfs:comment "Line order in the roadmap."@en .
+:roadmapKey a owl:DatatypeProperty ; rdfs:domain :Experiment ; rdfs:range xsd:string ;
+    rdfs:comment "Start of the roadmap line, used by build.py to join curated and extracted data."@en .

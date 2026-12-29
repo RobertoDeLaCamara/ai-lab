@@ -47,12 +47,16 @@ phases:
     - self-attention
     - attention mechanism
     - tokenizer
+    - tokenizers
+    - BPE
     - KV cache
     - positional encoding
     - mixture of experts
     - scaling law
     - quantization
     - speculative decoding
+    - LLM serving
+    - LLM inference
   "2 · Fine-tuning & PEFT":
     - fine-tuning
     - LoRA
@@ -67,6 +71,7 @@ phases:
     - interpretability
     - mechanistic
     - sparse autoencoder
+    - sparse autoencoders
     - circuit discovery
     - activation patching
     - linear probe
@@ -78,8 +83,12 @@ phases:
     - function calling
     - planning
     - multi-agent
+    - RAG
+    - retrieval-augmented
+    - retrieval-augmented generation
   "5 · New architectures":
     - state space model
+    - state space models
     - Mamba
     - linear attention
     - RWKV
@@ -92,16 +101,28 @@ phases:
     - TabPFN
     - Gaussian process
     - conformal prediction
+    - time series
+    - time series forecasting
+    - concept drift
+    - distribution shift
+    - uncertainty quantification
     - causal inference
   "7 · World models":
     - world model
+    - world models
     - model-based reinforcement learning
     - video prediction
     - JEPA
     - latent dynamics
   "8 · Ontologies & knowledge graphs":
     - knowledge graph
+    - knowledge graphs
     - ontology
+    - ontologies
+    - SHACL
+    - SPARQL
+    - RDF
+    - relation extraction
     - GraphRAG
     - entity linking
     - neuro-symbolic

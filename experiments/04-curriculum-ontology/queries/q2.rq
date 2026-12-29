@@ -1,0 +1,10 @@
+# Which concepts do I need before "GraphRAG vs plain RAG" that no finished experiment covers?
+PREFIX : <https://example.org/ai-lab/curriculum#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?name WHERE {
+  VALUES ?exp { :exp-graphrag }
+  ?exp (:requires/:buildsOn*)|(:covers/:buildsOn+) ?concept .
+  ?concept rdfs:label ?name .
+  FILTER NOT EXISTS { ?exp :covers ?concept }
+  FILTER NOT EXISTS { ?other :covers ?concept ; :done true }
+} ORDER BY ?name

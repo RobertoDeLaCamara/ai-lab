@@ -1,0 +1,38 @@
+@prefix : <https://example.org/ai-lab/curriculum#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:prefixes sh:declare [
+    sh:prefix "" ; sh:namespace "https://example.org/ai-lab/curriculum#"^^xsd:anyURI ] .
+
+:ExperimentShape a sh:NodeShape ;
+    sh:targetClass :Experiment ;
+    sh:property [ sh:path :inPhase ; sh:class :Phase ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path :done ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path :core ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path :covers ; sh:class :Concept ] ;
+    sh:property [ sh:path :requires ; sh:class :Concept ] ;
+    sh:property [ sh:path :produced ; sh:class :Finding ] ;
+    # Q7
+    sh:or ( [ sh:property [ sh:path :done ; sh:hasValue false ] ]
+            [ sh:property [ sh:path :hasResult ; sh:hasValue true ] ] ) ;
+    sh:message "Invalid experiment: marked as done without a result, or a wrong or missing value" .
+
+:ConceptShape a sh:NodeShape ;
+    sh:targetClass :Concept ;
+    sh:property [ sh:path :buildsOn ; sh:class :Concept ] ;
+    # A concept that no experiment covers can never be learned here
+    sh:property [ sh:path [ sh:inversePath :covers ] ; sh:minCount 1 ;
+                  sh:message "No experiment covers this concept" ] ;
+    # Q8
+    sh:sparql [ sh:message "Prerequisites form a loop" ; sh:prefixes :prefixes ;
+                sh:select "SELECT $this WHERE { $this :buildsOn+ $this }" ] .
+
+:PaperShape a sh:NodeShape ;
+    sh:targetClass :Paper ;
+    sh:property [ sh:path :supports ; sh:class :Experiment ] .
+
+:FindingShape a sh:NodeShape ;
+    sh:targetClass :Finding ;
+    sh:property [ sh:path :corrects ; sh:class :Finding ] ;
+    sh:property [ sh:path [ sh:inversePath :produced ] ; sh:minCount 1 ; sh:message "No experiment produced this finding" ] .

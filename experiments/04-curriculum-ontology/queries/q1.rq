@@ -1,0 +1,6 @@
+# Which core experiments are pending, in the recommended order?
+PREFIX : <https://example.org/ai-lab/curriculum#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?step ?experiment WHERE {
+  ?exp :core true ; :done false ; :pathStep ?step ; :position ?position ; rdfs:label ?experiment .
+} ORDER BY ?step ?position

@@ -1,0 +1,29 @@
+@prefix : <https://example.org/ai-lab/curriculum#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Added to the schema of experiment 04, only in the "owlrl+axioms" regime.
+
+# --- R3: chains of prerequisites become facts ---
+:buildsOn a owl:TransitiveProperty .
+:needs a owl:ObjectProperty ; rdfs:label "needs"@en ;
+    rdfs:comment "Every concept an experiment needs, directly or through a chain."@en ;
+    owl:propertyChainAxiom ( :requires :buildsOn ) , ( :covers :buildsOn ) .
+:requires rdfs:subPropertyOf :needs .
+
+# --- R5: the SHACL rules of experiment 04, as far as OWL RL can say them ---
+[] a owl:AllDisjointClasses ; owl:members ( :Phase :Experiment :Concept :Paper :Finding ) .
+# With a transitive property this leaves OWL 2 DL, but the OWL RL rules still apply.
+:buildsOn a owl:IrreflexiveProperty .
+:hasResult a owl:FunctionalProperty .
+[ a owl:Restriction ; owl:onProperty :done ; owl:hasValue true ] rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :hasResult ; owl:hasValue true ] .
+# "Every concept is covered" and "every finding was produced" (someValuesFrom on the right) are not OWL RL.
+
+# --- R6: the half of Q3 that OWL can derive ---
+:coveredBy owl:inverseOf :covers .
+:FinishedExperiment a owl:Class ; rdfs:label "Finished experiment"@en ;
+    owl:equivalentClass [ a owl:Restriction ; owl:onProperty :done ; owl:hasValue true ] .
+:CoveredConcept a owl:Class ; rdfs:label "Covered concept"@en .
+[ a owl:Restriction ; owl:onProperty :coveredBy ; owl:someValuesFrom :FinishedExperiment ]
+    rdfs:subClassOf :CoveredConcept .

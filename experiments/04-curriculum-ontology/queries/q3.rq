@@ -1,0 +1,11 @@
+# Which core experiments can I start today, with every prerequisite covered?
+PREFIX : <https://example.org/ai-lab/curriculum#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?step ?experiment WHERE {
+  ?exp :core true ; :done false ; :pathStep ?step ; :position ?position ; rdfs:label ?experiment .
+  FILTER NOT EXISTS {
+    ?exp (:requires/:buildsOn*)|(:covers/:buildsOn+) ?concept .
+    FILTER NOT EXISTS { ?exp :covers ?concept }
+    FILTER NOT EXISTS { ?other :covers ?concept ; :done true }
+  }
+} ORDER BY ?step ?position
