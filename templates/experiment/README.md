@@ -24,5 +24,10 @@ Numbers, plots and the MLflow run link. What worked, what did not.
 ## What surprised me
 The thing I did not expect. This is the most valuable section: write it right after the run.
 
+## Build on it
+Could what this experiment taught become software that is useful in my own setup or to others, and worth
+sharing on GitHub? One idea per line: the problem it solves, and what it reuses from here (code, a
+measurement, a finding). "Nothing yet" is a valid answer. Ideas worth keeping go to `notes/build-ideas.md`.
+
 ## Proposed exercise
 A small follow-up I (or a reader) can do in under an hour to check understanding.

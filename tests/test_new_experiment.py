@@ -25,7 +25,14 @@ def test_creates_lesson_from_template(tmp_path):
     readme = (root / "experiments/03-kv-cache/README.md").read_text()
     assert readme.startswith("# 03 · kv-cache")
     assert "__" not in readme
-    for section in ("Objective", "Prerequisites", "Setup", "Result", "What surprised me"):
+    for section in (
+        "Objective",
+        "Prerequisites",
+        "Setup",
+        "Result",
+        "What surprised me",
+        "Build on it",
+    ):
         assert f"## {section}" in readme
     assert "## Proposed exercise" in readme
 

@@ -1,7 +1,7 @@
 # ai-lab
 
 A laboratory for learning AI/ML by doing: one experiment per folder, each written up as a
-short lesson (objective → setup → result → *what surprised me* → exercise), with versioned
+short lesson (objective → setup → result → *what surprised me* → *build on it* → exercise), with versioned
 YAML configs and every run tracked in MLflow.
 
 It is my own self-study path, published so you can follow it, fork it as the skeleton for
@@ -62,8 +62,9 @@ just mlflow                  # MLflow UI on ./mlruns
 1. Fork or clone it, then delete or keep my experiments as worked examples.
 2. Edit `docs/roadmap.md` to your own phases.
 3. `just new NN name` for each experiment; fill in the README as you go.
-4. An experiment is **done** only when *Result* and *What surprised me* are written.
-   That section is the point of the exercise.
+4. An experiment is **done** only when *Result*, *What surprised me* and *Build on it* are
+   written. *What surprised me* is the point of the exercise; *Build on it* asks whether it
+   could become software worth sharing.
 5. Optional: tune `configs/papers.yaml` (keywords per phase) and run `just papers-digest`
    weekly to get a reading list from HF Daily Papers + arXiv in `papers/inbox/`.
 

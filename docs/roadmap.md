@@ -1,7 +1,8 @@
 # Roadmap
 
 Each phase is a set of experiments in `experiments/NN-name/`, created with `scripts/new-experiment`.
-Tick a box when the experiment README has a filled-in *Result* and *What surprised me*.
+Tick a box when the experiment README has a filled-in *Result*, *What surprised me* and, from experiment 10 on,
+*Build on it*.
 
 **Scope rule for every phase:** general AI/ML only (no cybersecurity, no network traffic).
 Use only public datasets. Prefer public datasets with a clear licence (Hugging Face, torchvision, UCI, OpenML).
@@ -19,8 +20,13 @@ Phase numbers are labels, not the order. Work through the core in this order:
 
 Experiments marked _(optional)_, and all of phases 3, 5 and 7, are for curiosity: skip them freely.
 
-Close each block with two short notes in `notes/`: one decision applied to a real project, and the
-questions to ask a team or vendor that proposes this technology.
+Close each phase with a review in `notes/phase-N-review.md`, in three parts:
+1. **Decision:** one decision applied to a real project.
+2. **Questions:** what to ask a team or vendor that proposes this technology.
+3. **What to build:** with what the phase taught, is there software worth building that would be
+   useful in my own setup or to others, and worth sharing on GitHub? Start from the *Build on it* sections
+   of its experiments, keep at most one idea, and record it in `notes/build-ideas.md` as build, park or
+   drop. What gets built lives in its own repository, outside the lab.
 
 ## Phase 0 · Set up the lab
 Goal: a reproducible chain from code to tracked result.
@@ -29,6 +35,8 @@ Goal: a reproducible chain from code to tracked result.
 - [x] 02-mixed-precision: fp32 vs bf16/fp16 autocast, speed and accuracy on the 5060 Ti
 - [ ] 03-papers-workflow: one week of `papers/inbox` triaged into `papers/queue.md`
 
+_Phase review:_ `notes/phase-0-review.md` · pending
+
 ## Phase 1 · LLMs from the inside
 Goal: understand every block of a decoder-only transformer by building and probing it.
 - [x] 06-tokenizer: train a BPE tokenizer on TinyStories, inspect merges
@@ -36,9 +44,15 @@ Goal: understand every block of a decoder-only transformer by building and probi
 - [x] 07-attention-from-scratch: causal self-attention, compare with `scaled_dot_product_attention`
 - [x] 09-nanogpt-scaling: nanoGPT-size model on TinyStories, loss curve vs parameters (mini scaling law)
 - [ ] KV cache: implement it, measure latency per token with and without
+- [ ] Rust tokenizer: the BPE of 06-tokenizer in Rust, called from Python (PyO3); same merges and tokens, encoding speed vs Python
+- [ ] Rust inference: the GPT of 09-nanogpt-scaling in Rust with candle; logits within tolerance of PyTorch, tokens per second with and without KV cache
 - [ ] LLM evaluation: perplexity, BLEU, ROUGE on the nanoGPT model; discuss when each metric lies
 - [ ] Quantization: int8/4-bit a small open model, perplexity vs memory
+- [ ] C++ quantization: the same model through llama.cpp/ggml; read the GGUF block formats, perplexity and speed vs the PyTorch path
 - [ ] Serving cost: latency and throughput of a local model vs concurrent requests and quantization
+- [ ] Go serving: a Go server with batching in front of the model; latency and throughput vs FastAPI under concurrent requests
+
+_Phase review:_ `notes/phase-1-review.md` · pending
 
 ## Phase 2 · Fine-tuning and PEFT
 Goal: adapt pre-trained models efficiently before using them as components.
@@ -47,12 +61,16 @@ Goal: adapt pre-trained models efficiently before using them as components.
 - [ ] QLoRA: 4-bit base + LoRA adapters, compare with full-precision LoRA
 - [ ] Prompt tuning / prefix tuning: soft prompts on a frozen model _(optional)_
 
+_Phase review:_ `notes/phase-2-review.md` · pending
+
 ## Phase 3 · Interpretability
 _Optional phase._ Goal: look inside trained models instead of treating them as black boxes.
 - [ ] Linear probes on the Phase 1 model's residual stream
 - [ ] Attention pattern analysis: induction heads in the small GPT
 - [ ] Sparse autoencoder on one layer's activations, inspect features
 - [ ] Activation patching on a toy task (indirect object identification-style)
+
+_Phase review:_ `notes/phase-3-review.md` · pending
 
 ## Phase 4 · Agents
 Goal: build retrieval and agents from primitives before using frameworks, and measure both.
@@ -62,12 +80,16 @@ Goal: build retrieval and agents from primitives before using frameworks, and me
 - [ ] Memory: short-term buffer vs retrieval memory _(optional)_
 - [ ] Evaluating agents: a small harness with deterministic checks
 
+_Phase review:_ `notes/phase-4-review.md` · pending
+
 ## Phase 5 · New architectures
 _Optional phase._ Goal: compare alternatives to the vanilla transformer on equal budgets.
 - [ ] State space model (Mamba-style) vs transformer on long-sequence copy
 - [ ] Linear attention variant, memory and speed vs sequence length
 - [ ] Modern Hopfield layer as associative memory
 - [ ] Mixture of experts: routing collapse and load balancing
+
+_Phase review:_ `notes/phase-5-review.md` · pending
 
 ## Phase 6 · Modern classical ML
 Goal: strong baselines on tabular data and time series, with honest uncertainty.
@@ -79,12 +101,16 @@ Goal: strong baselines on tabular data and time series, with honest uncertainty.
 - [ ] Causal inference basics: DoWhy on a public observational dataset _(optional)_
 - [ ] Tabular showdown: gradient boosting vs fine-tuned LLM on the same classification task — when does the LLM win? _(optional)_
 
+_Phase review:_ `notes/phase-6-review.md` · pending
+
 ## Phase 7 · World models
 _Optional phase._ Goal: models that learn environment dynamics and plan with them.
 - [ ] VAE + RNN world model on a Gymnasium environment (CarRacing or similar)
 - [ ] Latent dynamics model and planning (Dreamer-lite)
 - [ ] JEPA-style predictive representation on images
 - [ ] Video prediction on Moving MNIST
+
+_Phase review:_ `notes/phase-7-review.md` · pending
 
 ## Phase 8 · Ontologies and knowledge graphs
 Goal: structured knowledge with and without LLMs.
@@ -95,3 +121,5 @@ Goal: structured knowledge with and without LLMs.
       names vs full ontology
 - [ ] GraphRAG vs plain RAG on the same question set (reuse the one from phase 4)
 - [ ] Knowledge graph embeddings (TransE/RotatE) on FB15k-237 _(optional)_
+
+_Phase review:_ `notes/phase-8-review.md` · pending

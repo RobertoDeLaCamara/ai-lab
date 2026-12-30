@@ -18,6 +18,10 @@
 :quantization a :Concept ; rdfs:label "Quantization"@en ; :buildsOn :number-formats .
 :lm-evaluation a :Concept ; rdfs:label "Evaluation of language models"@en ; :buildsOn :transformer-lm .
 :serving-cost a :Concept ; rdfs:label "Cost of serving a model"@en ; :buildsOn :kv-cache .
+:native-tokenizer a :Concept ; rdfs:label "Tokenizer in a compiled language, called from Python"@en ; :buildsOn :tokenization .
+:native-inference a :Concept ; rdfs:label "Transformer inference outside Python"@en ; :buildsOn :transformer-lm, :kv-cache .
+:gguf-quantization a :Concept ; rdfs:label "Quantized formats of llama.cpp (GGUF)"@en ; :buildsOn :quantization .
+:go-serving a :Concept ; rdfs:label "Serving a model from Go"@en ; :buildsOn :serving-cost .
 :lora a :Concept ; rdfs:label "LoRA"@en ; :buildsOn :transformer-lm .
 :qlora a :Concept ; rdfs:label "QLoRA"@en ; :buildsOn :lora, :quantization .
 :retrieval a :Concept ; rdfs:label "Retrieval and its metrics"@en .
@@ -49,6 +53,10 @@
 :exp-quantization :roadmapKey "Quantization" ; :pathStep 1 ; :covers :quantization ; :requires :lm-evaluation .
 :exp-lm-evaluation :roadmapKey "LLM evaluation" ; :pathStep 1 ; :covers :lm-evaluation .
 :exp-serving-cost :roadmapKey "Serving cost" ; :pathStep 1 ; :covers :serving-cost ; :requires :quantization .
+:exp-rust-tokenizer :roadmapKey "Rust tokenizer" ; :pathStep 1 ; :covers :native-tokenizer ; :requires :tokenization .
+:exp-rust-inference :roadmapKey "Rust inference" ; :pathStep 1 ; :covers :native-inference ; :requires :transformer-lm, :kv-cache .
+:exp-cpp-quantization :roadmapKey "C++ quantization" ; :pathStep 1 ; :covers :gguf-quantization ; :requires :quantization .
+:exp-go-serving :roadmapKey "Go serving" ; :pathStep 1 ; :covers :go-serving ; :requires :serving-cost .
 :exp-lora :roadmapKey "LoRA on a" ; :pathStep 5 ; :covers :lora .
 :exp-qlora :roadmapKey "QLoRA" ; :pathStep 5 ; :covers :qlora .
 :exp-sparse-autoencoder :roadmapKey "Sparse autoencoder" ; :covers :sparse-autoencoder .
