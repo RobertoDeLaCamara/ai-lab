@@ -11,6 +11,9 @@ the ones that went wrong.
 **Scope:** general AI/ML only, public datasets with a clear licence (Hugging Face,
 torchvision, UCI, OpenML).
 
+What the experiments have found so far, one line each and linked to its lesson:
+[`docs/findings.md`](docs/findings.md).
+
 ## The path
 [`docs/roadmap.md`](docs/roadmap.md) has the phases, each a checklist of experiments:
 
@@ -73,12 +76,13 @@ just mlflow                  # MLflow UI on ./mlruns
 experiments/NN-name/   one experiment per folder: README (lesson), config.yaml, code, tests
 templates/experiment/  lesson template used by scripts/new-experiment
 docs/roadmap.md        phases with planned experiments as checklists
+docs/findings.md       one line per finding, generated from the curriculum ontology
 papers/inbox/          weekly digest YYYY-WW.md written by scripts/papers_digest.py
 papers/queue.md        reading queue with phase tags, curated from the inbox
 notes/                 free-form notes and concept summaries
 configs/               shared YAML configs (papers.yaml: keywords per roadmap phase)
 src/ailab/             helpers: config loader, MLflow wrapper, visualization
-scripts/               new-experiment, papers_digest.py
+scripts/               new-experiment, papers_digest.py, findings_page.py
 Jenkinsfile, jenkins/  optional CI examples (lint + tests, weekly papers digest)
 ```
 

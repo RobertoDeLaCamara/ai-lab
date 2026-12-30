@@ -29,10 +29,11 @@ Every experiment README must have these sections (see `templates/experiment/READ
 | **Setup** | Copy-pasteable commands to run the experiment |
 | **Result** | Numbers, plots, MLflow run link. What worked, what didn't |
 | **What surprised me** | The unexpected insight — the most valuable section |
+| **Build on it** | Could it become software worth sharing? One idea per line, or "Nothing yet" |
 | **Proposed exercise** | A follow-up task (< 1 hour) to check understanding |
 
-An experiment is **done** when *Result* and *What surprised me* are filled in. Only then
-mark it complete in `docs/roadmap.md`.
+An experiment is **done** when *Result*, *What surprised me* and, from experiment 10 on, *Build on it*
+are filled in. Only then mark it complete in `docs/roadmap.md`.
 
 ## Conventions
 
