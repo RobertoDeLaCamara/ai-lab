@@ -1,0 +1,36 @@
+# Override with: --set key.sub=value
+device: cuda
+# Hard cap for this process, as a fraction of the 16 GB: Ollama shares the GPU
+max_vram_fraction: 0.2
+
+data:
+  train_mb: 100  # of the TinyStories train file downloaded by experiment 06
+  small_mb: 20  # N6 and N7: the 20 MB of experiments 07 and 08
+  vocab_size: 4096  # the BPE of experiment 06, trained on the first 20 MB
+
+model:
+  context: 256
+  head_dim: 32
+  sizes: [[64, 2], [96, 3], [128, 4], [192, 4], [256, 4], [384, 6]]  # dim, layers (N1)
+  shapes: [[512, 1], [256, 4], [128, 16]]  # about 3 M parameters each (N5)
+
+train:
+  batch_size: 64
+  tokens: 20_000_000  # per run in N1, N5 and N7: 1220 steps
+  sweep_tokens: 5_000_000  # per run in the N4 sweep
+  lrs: [0.0003, 0.001, 0.003]  # N4
+  warmup: 0.05  # share of the steps
+  floor: 0.1  # the cosine decays to this share of the learning rate
+  weight_decay: 0.1
+  seeds: [0, 1]  # N1; the other questions use seed 0
+  curve_every: 100  # steps between points of the validation curve (N3)
+  curve_batches: 10
+  eval_batches: 50  # fixed windows of the validation file, and of the train data for N7
+
+exp07:  # N6: the small model and training of experiment 07, only the initialization changes
+  dim: 128
+  layers: 2
+  context: 128
+  steps: 1500
+  lr: 0.003
+  seeds: [0, 1, 2]

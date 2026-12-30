@@ -34,7 +34,7 @@ Goal: understand every block of a decoder-only transformer by building and probi
 - [x] 06-tokenizer: train a BPE tokenizer on TinyStories, inspect merges
 - [x] 08-embeddings: word2vec vs learned embeddings, visualize with PCA and t-SNE
 - [x] 07-attention-from-scratch: causal self-attention, compare with `scaled_dot_product_attention`
-- [ ] nanoGPT-size model on TinyStories, loss curve vs parameters (mini scaling law)
+- [x] 09-nanogpt-scaling: nanoGPT-size model on TinyStories, loss curve vs parameters (mini scaling law)
 - [ ] KV cache: implement it, measure latency per token with and without
 - [ ] LLM evaluation: perplexity, BLEU, ROUGE on the nanoGPT model; discuss when each metric lies
 - [ ] Quantization: int8/4-bit a small open model, perplexity vs memory

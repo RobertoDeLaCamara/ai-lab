@@ -44,7 +44,7 @@
 :exp-tokenizer :roadmapKey "06-tokenizer" ; :pathStep 1 ; :covers :tokenization .
 :exp-embeddings :roadmapKey "08-embeddings" ; :pathStep 1 ; :covers :text-embeddings .
 :exp-attention :roadmapKey "07-attention-from-scratch" ; :pathStep 1 ; :covers :attention .
-:exp-nanogpt :roadmapKey "nanoGPT-size model" ; :pathStep 1 ; :covers :transformer-lm .
+:exp-nanogpt :roadmapKey "09-nanogpt-scaling" ; :pathStep 1 ; :covers :transformer-lm .
 :exp-kv-cache :roadmapKey "KV cache" ; :pathStep 1 ; :covers :kv-cache .
 :exp-quantization :roadmapKey "Quantization" ; :pathStep 1 ; :covers :quantization ; :requires :lm-evaluation .
 :exp-lm-evaluation :roadmapKey "LLM evaluation" ; :pathStep 1 ; :covers :lm-evaluation .
@@ -99,3 +99,5 @@ paper:2612.40121 :supports :exp-graphrag .
 :finding-no-mask-copies a :Finding ; rdfs:label "Without the causal mask, the model learns to copy the next token"@en .
 :exp-embeddings :produced :finding-embeddings-barely-move .
 :finding-embeddings-barely-move a :Finding ; rdfs:label "A small language model reaches a good loss while its embeddings stay close to their random start"@en .
+:exp-nanogpt :produced :finding-init-std .
+:finding-init-std a :Finding ; rdfs:label "With embeddings shared with the output, initializing them with standard deviation 1 instead of 0.02 costs 0.7 of loss and leaves the embeddings without meaning"@en .
