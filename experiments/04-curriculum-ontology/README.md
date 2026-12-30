@@ -44,13 +44,16 @@ graph LR
   Paper -->|supports| Experiment
   Experiment -->|produced| Finding
   Finding -->|corrects| Finding
+  Finding -->|explainedBy| Finding
 ```
 
 Decisions:
 - **A concept is covered when a finished experiment covers it.** Understanding is not declared by hand.
 - **Prerequisites belong to concepts** (`buildsOn`). An experiment needs whatever its concepts build on;
   `requires` is only for extra needs, such as perplexity to measure quantization.
-- **`explains` was dropped** from the first sketch: no question needs it.
+- **`explains` was dropped** from the first sketch: no question needs it. It came back on 2026-12-30 as
+  `explainedBy`, between findings, when the findings page needed it: experiment 09 found the cause of a
+  finding of 08. Unlike `corrects`, the explained finding still holds as it was measured.
 - **Nothing is written twice.** `build.py` extracts status, phase, order, results and papers from the repo.
   `curated.ttl` has only what the repo does not say, and the build fails if the two stop matching.
 

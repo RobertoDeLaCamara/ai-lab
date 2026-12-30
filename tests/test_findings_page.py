@@ -1,6 +1,7 @@
 """docs/findings.md is generated from the curriculum ontology and must match it."""
 
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -33,8 +34,16 @@ def test_corrected_findings_appear_only_under_their_correction(page):
     assert rows[0].index("0.100 pp") < rows[0].index(old)
 
 
+def test_explained_findings_name_their_cause_and_its_lesson(page):
+    row = next(
+        line for line in page.splitlines() if "embeddings stay close to their random" in line
+    )
+    assert "_Explained by: With embeddings shared with the output" in row
+    assert "(../experiments/09-nanogpt-scaling/README.md)" in row
+
+
 def test_every_link_points_to_an_existing_lesson(page):
-    for line in page.splitlines():
-        if line.startswith("| [") and "](../experiments/" in line:
-            target = line.split("](../", 1)[1].split(")", 1)[0]
-            assert (ROOT / target).is_file(), target
+    targets = re.findall(r"\]\(\.\./(experiments/[^)]+)\)", page)
+    assert len(targets) >= 10
+    for target in targets:
+        assert (ROOT / target).is_file(), target

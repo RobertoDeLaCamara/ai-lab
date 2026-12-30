@@ -29,6 +29,8 @@
 :supports a owl:ObjectProperty ; rdfs:domain :Paper ; rdfs:range :Experiment .
 :produced a owl:ObjectProperty ; rdfs:domain :Experiment ; rdfs:range :Finding .
 :corrects a owl:ObjectProperty ; rdfs:domain :Finding ; rdfs:range :Finding .
+:explainedBy a owl:ObjectProperty ; rdfs:domain :Finding ; rdfs:range :Finding ;
+    rdfs:comment "A later finding gives the cause of this one, which still holds as measured."@en .
 
 :done a owl:DatatypeProperty ; rdfs:domain :Experiment ; rdfs:range xsd:boolean .
 :core a owl:DatatypeProperty ; rdfs:domain :Experiment ; rdfs:range xsd:boolean .

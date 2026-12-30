@@ -35,4 +35,5 @@
 :FindingShape a sh:NodeShape ;
     sh:targetClass :Finding ;
     sh:property [ sh:path :corrects ; sh:class :Finding ] ;
+    sh:property [ sh:path :explainedBy ; sh:class :Finding ] ;
     sh:property [ sh:path [ sh:inversePath :produced ] ; sh:minCount 1 ; sh:message "No experiment produced this finding" ] .

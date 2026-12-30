@@ -106,6 +106,7 @@ paper:2612.40121 :supports :exp-graphrag .
 :exp-attention :produced :finding-no-mask-copies .
 :finding-no-mask-copies a :Finding ; rdfs:label "Without the causal mask, the model learns to copy the next token"@en .
 :exp-embeddings :produced :finding-embeddings-barely-move .
-:finding-embeddings-barely-move a :Finding ; rdfs:label "A small language model reaches a good loss while its embeddings stay close to their random start"@en .
+:finding-embeddings-barely-move a :Finding ; rdfs:label "A small language model reaches a good loss while its embeddings stay close to their random start"@en ;
+    :explainedBy :finding-init-std .
 :exp-nanogpt :produced :finding-init-std .
 :finding-init-std a :Finding ; rdfs:label "With embeddings shared with the output, initializing them with standard deviation 1 instead of 0.02 costs 0.7 of loss and leaves the embeddings without meaning"@en .

@@ -1,7 +1,8 @@
 # Findings
 
 What the lab has found so far: one line per finding, grouped by phase, with a link to the lesson
-that explains it. A finding that was corrected by a later run is shown under the correction.
+that explains it. A finding that was corrected by a later run is shown under the correction, and
+one whose cause a later experiment found says which.
 
 _Generated from the curriculum ontology
 ([`curated.ttl`](../experiments/04-curriculum-ontology/curated.ttl)) by `scripts/findings_page.py`.
@@ -23,7 +24,7 @@ Do not edit by hand: change `curated.ttl` and run the script._
 | Experiment | Finding |
 |---|---|
 | [06-tokenizer](../experiments/06-tokenizer/README.md) | Without splitting into words, BPE memorizes whole phrases of its training text |
-| [08-embeddings](../experiments/08-embeddings/README.md) | A small language model reaches a good loss while its embeddings stay close to their random start |
+| [08-embeddings](../experiments/08-embeddings/README.md) | A small language model reaches a good loss while its embeddings stay close to their random start<br>_Explained by: With embeddings shared with the output, initializing them with standard deviation 1 instead of 0.02 costs 0.7 of loss and leaves the embeddings without meaning ([09-nanogpt-scaling](../experiments/09-nanogpt-scaling/README.md))_ |
 | [07-attention-from-scratch](../experiments/07-attention-from-scratch/README.md) | Without the causal mask, the model learns to copy the next token |
 | [09-nanogpt-scaling](../experiments/09-nanogpt-scaling/README.md) | With embeddings shared with the output, initializing them with standard deviation 1 instead of 0.02 costs 0.7 of loss and leaves the embeddings without meaning |
 
